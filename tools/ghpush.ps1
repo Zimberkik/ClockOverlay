@@ -45,30 +45,35 @@ if (-not $repo) {
 
 # push
 cd 'C:\ERA 3.6\ClockOverlay'
-git remote remove origin 2>$null
+$ErrorActionPreference = 'Continue'
+git remote remove origin 2>&1 | Out-Null
+$ErrorActionPreference = 'Stop'
 git remote add origin "https://x-access-token:$tok@github.com/Zimberkik/ClockOverlay.git"
 $env:GIT_TERMINAL_PROMPT = '0'
+$ErrorActionPreference = 'Continue'
 git -c credential.helper= push -u origin main 2>&1 | ForEach-Object { $_ -replace [regex]::Escape($tok), '***' }
+"push exit: $LASTEXITCODE"
+$ErrorActionPreference = 'Stop'
 
 # release
-$tag = 'v2.1.0'
+$tag = 'v2.1.1'
 $rel = $null
 try { $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/Zimberkik/ClockOverlay/releases/tags/$tag" -Headers $hdr } catch { }
 if (-not $rel) {
   $body = @{
     tag_name = $tag
     target_commitish = 'main'
-    name = 'ClockOverlay 2.1.0'
-    body = "Первая публичная версия.`n`n- мини-часы поверх всех окон`n- тонкий виджет: зелёная точка + время`n- режим «без подложки»: только белое время с чёрной обводкой`n- настройки: размер цифр (12/14/18), цвет, обводка, без подложки, хоткей, автозапуск`n- drag-and-drop, позиция запоминается, трей, глобальный хоткей`n`nРаспакуй и запусти ClockOverlay.exe (JRE внутри)."
+    name = 'ClockOverlay 2.1.1'
+    body = "Исправлены визуальные артефакты при смене режима (белая подложка и «призраки» старого размера) — окно пересоздаётся на том же месте.`n`n- мини-часы поверх всех окон`n- тонкий виджет: зелёная точка + время`n- режим «без подложки»: только белое время с чёрной обводкой`n- настройки: размер цифр (12/14/18), цвет, обводка, без подложки, хоткей, автозапуск`n- drag-and-drop, позиция запоминается, трей, глобальный хоткей`n`nРаспакуй и запусти ClockOverlay.exe (JRE внутри)."
     draft = $false
     prerelease = $false
   } | ConvertTo-Json
-  $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/Zimberkik/ClockOverlay/releases' -Method Post -Headers $hdr -Body $body -ContentType 'application/json'
+  $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/Zimberkik/ClockOverlay/releases' -Method Post -Headers $hdr -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8'
   "release created: $($rel.tag_name)"
 } else { "release exists: $($rel.tag_name)" }
 
-$zip = 'C:\ERA 3.6\ClockOverlay\dist\ClockOverlay-2.1.0-win-x64.zip'
-$name = [uri]::EscapeDataString('ClockOverlay-2.1.0-win-x64.zip')
+$zip = 'C:\ERA 3.6\ClockOverlay\dist\ClockOverlay-2.1.1-win-x64.zip'
+$name = [uri]::EscapeDataString('ClockOverlay-2.1.1-win-x64.zip')
 $up = "https://uploads.github.com/repos/Zimberkik/ClockOverlay/releases/$($rel.id)/assets?name=$name"
 $res = Invoke-RestMethod -Uri $up -Method Post -Headers $hdr -ContentType 'application/zip' -InFile $zip
 "asset: $($res.name) $([math]::Round($res.size/1MB,1)) MB"

@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.font.TextAttribute;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -86,18 +87,21 @@ public class ClockOverlay {
     public static void main(String[] args) {
         boolean startupMode = false;
         boolean openSettings = false;
+        boolean flipMode = false;
         for (String a : args) {
             if ("--startup".equalsIgnoreCase(a)) startupMode = true;
             if ("--settings".equalsIgnoreCase(a)) openSettings = true;
+            if ("--flipmode".equalsIgnoreCase(a)) flipMode = true;
         }
         if ("1".equals(System.getenv("CLOCKOVERLAY_STARTUP"))) startupMode = true;
 
         final boolean startHidden = startupMode;
         final boolean settings = openSettings;
-        SwingUtilities.invokeLater(() -> new ClockOverlay().init(startHidden, settings));
+        final boolean flip = flipMode;
+        SwingUtilities.invokeLater(() -> new ClockOverlay().init(startHidden, settings, flip));
     }
 
-    private void init(boolean startHidden, boolean openSettings) {
+    private void init(boolean startHidden, boolean openSettings, boolean flipMode) {
         loadConfig();
         autostart = isAutostartEnabled();
         if (startHidden) visible = false;
@@ -113,6 +117,13 @@ public class ClockOverlay {
         timer.start();
 
         if (openSettings) SwingUtilities.invokeLater(this::showSettings);
+
+        // скрытый тест: через 2.5 с переключает режим (проверка на артефакты)
+        if (flipMode) {
+            Timer t = new Timer(2500, e -> { bare = !bare; window.resetVisuals(); });
+            t.setRepeats(false);
+            t.start();
+        }
     }
 
     /* ================= виджет ================= */
@@ -191,14 +202,27 @@ public class ClockOverlay {
                 cardW = timeW;
                 cardH = fm.getHeight();
                 setSize(cardW + BARE_PAD * 2, cardH + BARE_PAD * 2);
-                setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 0, 0));
+                setShape(new Rectangle2D.Double(0, 0, getWidth(), getHeight()));
             } else {
                 cardW = PAD_L + 5 + 7 + timeW + PAD_R;
                 cardH = PAD_T + fm.getHeight() + PAD_B;
                 setSize(cardW + MARGIN * 2, cardH + MARGIN * 2);
                 setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), RADIUS * 2 + 6, RADIUS * 2 + 6));
             }
+            // setShape иногда сбрасывает прозрачность — возвращаем её принудительно
+            setBackground(new Color(0, 0, 0, 0));
             repaint();
+        }
+
+        /** полная перерисовка без артефактов: пересоздаём окно на том же месте */
+        void resetVisuals() {
+            Point loc = getLocation();
+            boolean vis = isVisible();
+            posX = loc.x;
+            posY = loc.y;
+            dispose();
+            window = new WidgetWindow();
+            window.setVisible(vis);
         }
 
         private void showMenu(MouseEvent e) {
@@ -610,7 +634,7 @@ public class ClockOverlay {
             recordingCallback = null;
             autostart = tgAuto.isOn();
             setAutostart(autostart);
-            window.relayout();
+            window.resetVisuals();
             saveConfig();
             dispose();
         }
