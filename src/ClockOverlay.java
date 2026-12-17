@@ -248,6 +248,13 @@ public class ClockOverlay {
             g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
+            // окно не непрозрачное — Swing не чистит буфер, и полупрозрачная подложка копится
+            // с каждой перерисовкой (наведение мыши, смена минуты) → подложка темнеет до чёрной
+            g.setBackground(new Color(0, 0, 0, 0));
+            g.clearRect(0, 0, getWidth(), getHeight());
+            // setShape/показ окна иногда возвращает окну непрозрачный фон — держим его прозрачным
+            if (getBackground() != null && getBackground().getAlpha() != 0) setBackground(new Color(0, 0, 0, 0));
+
             int m = MARGIN;
             float tx, ty;
 
@@ -257,7 +264,7 @@ public class ClockOverlay {
                 FontMetrics fmB = g.getFontMetrics();
                 tx = BARE_PAD;
                 ty = BARE_PAD + fmB.getAscent();
-                g.setColor(new Color(0, 0, 0, 88));
+                g.setColor(new Color(0, 0, 0, 130));
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         if (dx == 0 && dy == 0) continue;
@@ -270,8 +277,9 @@ public class ClockOverlay {
                 return;
             }
 
-            // подложка — чёрный полупрозрачный фон + тонкая нейтральная обводка, без тени
-            g.setColor(hover ? new Color(0, 0, 0, 88) : new Color(0, 0, 0, 72));
+            // подложка — чёрный полупрозрачный фон + тонкая нейтральная обводка, без тени;
+            // плотность одинаковая при наведении (иначе при перерисовке она «темнеет»)
+            g.setColor(new Color(0, 0, 0, 185));
             g.fillRoundRect(m, m, cardW, cardH, RADIUS * 2, RADIUS * 2);
             g.setStroke(new BasicStroke(1f));
             g.setColor(hover ? new Color(255, 255, 255, 72) : new Color(255, 255, 255, 44));
@@ -293,7 +301,7 @@ public class ClockOverlay {
 
             // обводка — всегда включена (без настройки)
             {
-                g.setColor(new Color(0, 0, 0, 96));
+                g.setColor(new Color(0, 0, 0, 150));
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         if (dx == 0 && dy == 0) continue;

@@ -19,7 +19,7 @@ A tiny always-on-top clock widget for Windows — dark card UI, green accent, to
 - **Мини-виджет**: зелёная точка-индикатор + время, без лишних подписей
 - **Подложка** — тумблер: ВКЛ — чёрный полупрозрачный «пилюль» с точкой и тонкой нейтральной обводкой, ВЫКЛ — только белое время с чёрной обводкой (без тени)
 - **Перетаскивание** левой кнопкой, позиция запоминается
-- **Прозрачный фон**, чёрная полупрозрачная подложка (alpha 145), мягкое скругление (r=7) и тонкая нейтральная обводка (alpha 44, на hover 72) — без тени
+- **Прозрачный фон**, чёрная полупрозрачная подложка (alpha 185), мягкое скругление (r=7) и тонкая нейтральная обводка (alpha 44, на hover 72) — без тени; подложка не «темнеет» при перерисовке (буфер окна чистится каждый кадр)
 - **Трей**: показать/скрыть, настройки, выход; двойной клик по иконке — скрыть/показать
 - **Хоткей** (по умолчанию `F8`) — глобальный, работает в любой программе
 - **Настройки** в том же стиле: размер цифр (12 / 14 / 18), цвет, подложка ВКЛ/ВЫКЛ, хоткей
@@ -96,7 +96,7 @@ Drag it, hide it with a hotkey, control it from the tray.
 - **Mini widget**: green status dot + time, no captions
 - **No shell** toggle — the card disappears entirely, leaving only white time with a black outline
 - **Drag** with the left mouse button, position is remembered
-- **Transparent background** with a black translucent pill (alpha 145), soft rounding (r=7) and a thin neutral hairline border (alpha 44, 72 on hover) — no shadow
+- **Transparent background** with a black translucent pill (alpha 185), soft rounding (r=7) and a thin neutral hairline border (alpha 44, 72 on hover) — no shadow; the pill no longer darkens on repaint (the window buffer is cleared every frame)
 - **Tray menu**: show/hide, settings, exit; double-click the icon to toggle
 - **Global hotkey** (default `F8`) — works in any app
 - **Settings** in the same style: font size (12 / 14 / 18), colour, no shell, hotkey
