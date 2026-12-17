@@ -276,6 +276,16 @@ namespace ClockOverlaySetup
                     string dest = Path.Combine(dir, rel);
                     string d = Path.GetDirectoryName(dest);
                     if (!string.IsNullOrEmpty(d) && !Directory.Exists(d)) Directory.CreateDirectory(d);
+                    // старые файлы jpackage могут быть ReadOnly — снимаем атрибут перед перезаписью
+                    if (File.Exists(dest))
+                    {
+                        try
+                        {
+                            FileAttributes a = File.GetAttributes(dest);
+                            if ((a & FileAttributes.ReadOnly) != 0) File.SetAttributes(dest, a & ~FileAttributes.ReadOnly);
+                        }
+                        catch { }
+                    }
                     try { e.ExtractToFile(dest, true); }
                     catch (Exception ex) { throw new Exception(Lang.F("errWrite", dest, ex.Message)); }
 
@@ -785,13 +795,30 @@ namespace ClockOverlaySetup
             if (args.Length >= 1 && args[0] == "/silent")
             {
                 string dir = args.Length >= 2 ? args[1] : Where.DefaultDir();
-                bool auto = args.Length >= 3 && args[2] == "auto";
+                bool auto = false, desk = false, start = false;
+                for (int i = 2; i < args.Length; i++)
+                {
+                    string a = args[i].ToLowerInvariant();
+                    if (a == "auto") auto = true;
+                    else if (a == "desk") desk = true;
+                    else if (a == "start") start = true;
+                }
                 try
                 {
-                    Installer.Run(dir, false, false, auto, null, null);
+                    Installer.Run(dir, desk, start, auto, null, null);
                     return 0;
                 }
-                catch { return 1; }
+                catch (Exception ex)
+                {
+                    try
+                    {
+                        File.WriteAllText(Path.Combine(Path.GetTempPath(), "clockoverlay-setup.log"),
+                            DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + dir + "\r\n" + ex.ToString(),
+                            new UTF8Encoding(false));
+                    }
+                    catch { }
+                    return 1;
+                }
             }
 
             Application.Run(new SetupForm());
