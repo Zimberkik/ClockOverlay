@@ -1,0 +1,9 @@
+build/
+dist/
+backups/
+*.class
+*.log
+shot-*.png
+lib-JNativeHook.jar
+assets/icon-*.png
+!assets/icon.ico
