@@ -257,7 +257,7 @@ public class ClockOverlay {
                 FontMetrics fmB = g.getFontMetrics();
                 tx = BARE_PAD;
                 ty = BARE_PAD + fmB.getAscent();
-                g.setColor(new Color(0, 0, 0, 235));
+                g.setColor(new Color(0, 0, 0, 150));
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
                         if (dx == 0 && dy == 0) continue;
@@ -271,7 +271,7 @@ public class ClockOverlay {
             }
 
             // подложка — чёрный полупрозрачный фон + тонкая нейтральная обводка, без тени
-            g.setColor(hover ? new Color(0, 0, 0, 175) : new Color(0, 0, 0, 145));
+            g.setColor(hover ? new Color(0, 0, 0, 150) : new Color(0, 0, 0, 120));
             g.fillRoundRect(m, m, cardW, cardH, RADIUS * 2, RADIUS * 2);
             g.setStroke(new BasicStroke(1f));
             g.setColor(hover ? new Color(255, 255, 255, 72) : new Color(255, 255, 255, 44));
