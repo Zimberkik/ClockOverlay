@@ -48,7 +48,7 @@ public class ClockOverlay {
     static final String RUN_KEY  = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     static final String RUN_NAME = "ClockOverlay";
 
-    static final int[] FONT_SIZES = {14, 18, 24};
+    static final int[] FONT_SIZES = {12, 14, 18};
     static final String[] SIZE_NAMES = {"Лилипуха", "Маленький", "Средний"};
 
     static final Color[] COLORS = {
@@ -68,13 +68,14 @@ public class ClockOverlay {
     private TrayIcon trayIcon;
     private MenuItem trayToggleItem;
 
-    private int fontSize = 18;
+    private int fontSize = 14;
     private Color textColor = COLORS[0];
     private int posX = -1;
     private int posY = -1;
     private boolean visible = true;
     private String hotkey = "F8";
     private boolean showOutline = true;
+    private boolean bare = false;
     private boolean autostart = false;
 
     private String timeText = "--:--";
@@ -117,14 +118,14 @@ public class ClockOverlay {
     /* ================= виджет ================= */
     private class WidgetWindow extends JWindow {
         static final int MARGIN = 7;    // поле под тень
-        static final int PAD_L = 10;
-        static final int PAD_R = 11;
-        static final int PAD_T = 5;
-        static final int PAD_B = 5;
-        static final int TIME_H = 14;
+        static final int PAD_L = 9;
+        static final int PAD_R = 10;
+        static final int PAD_T = 4;
+        static final int PAD_B = 4;
         static final int RADIUS = 8;
+        static final int BARE_PAD = 2;  // поле под обводку в режиме без подложки
 
-        final Font fTime = new Font("Consolas", Font.BOLD, 13);
+        Font fTime;
 
         int cardW, cardH;
 
@@ -134,15 +135,7 @@ public class ClockOverlay {
             setFocusableWindowState(false);
             setLayout(null);
 
-            FontMetrics fmTime = getFontMetrics(fTime);
-            int timeW = fmTime.stringWidth("00:00");
-
-            // только время: ● 00:28
-            cardW = PAD_L + 5 + 7 + timeW + PAD_R;
-            cardH = PAD_T + TIME_H + PAD_B;
-
-            setSize(cardW + MARGIN * 2, cardH + MARGIN * 2);
-            setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), RADIUS * 2 + 6, RADIUS * 2 + 6));
+            relayout();
 
             Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
             if (posX < 0 || posY < 0) {
@@ -189,6 +182,25 @@ public class ClockOverlay {
             setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
         }
 
+        /** пересчёт размера окна под текущий режим (карточка / без подложки) */
+        void relayout() {
+            fTime = new Font("Consolas", Font.BOLD, fontSize);
+            FontMetrics fm = getFontMetrics(fTime);
+            int timeW = fm.stringWidth("00:00");
+            if (bare) {
+                cardW = timeW;
+                cardH = fm.getHeight();
+                setSize(cardW + BARE_PAD * 2, cardH + BARE_PAD * 2);
+                setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 0, 0));
+            } else {
+                cardW = PAD_L + 5 + 7 + timeW + PAD_R;
+                cardH = PAD_T + fm.getHeight() + PAD_B;
+                setSize(cardW + MARGIN * 2, cardH + MARGIN * 2);
+                setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), RADIUS * 2 + 6, RADIUS * 2 + 6));
+            }
+            repaint();
+        }
+
         private void showMenu(MouseEvent e) {
             ArrayList<ZPopup.Item> items = new ArrayList<>();
             items.add(new ZPopup.Item(visible ? "Скрыть" : "Показать", ClockOverlay.this::toggleVisible, false));
@@ -206,6 +218,27 @@ public class ClockOverlay {
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
 
             int m = MARGIN;
+            float tx, ty;
+
+            /* режим без подложки: только белое время с чёрной обводкой */
+            if (bare) {
+                g.setFont(fTime);
+                FontMetrics fmB = g.getFontMetrics();
+                tx = BARE_PAD;
+                ty = BARE_PAD + fmB.getAscent();
+                g.setColor(new Color(0, 0, 0, 235));
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        if (dx == 0 && dy == 0) continue;
+                        g.drawString(timeText, tx + dx, ty + dy);
+                    }
+                }
+                g.setColor(Color.WHITE);
+                g.drawString(timeText, tx, ty);
+                g.dispose();
+                return;
+            }
+
             int w = getWidth();
             int h = getHeight();
 
@@ -235,8 +268,8 @@ public class ClockOverlay {
             // время
             g.setFont(fTime);
             FontMetrics fmT = g.getFontMetrics();
-            float tx = dotX + 7;
-            float ty = cy + fmT.getAscent() / 2f - 1;
+            tx = dotX + 7;
+            ty = m + PAD_T + fmT.getAscent();
 
             if (showOutline) {
                 g.setColor(new Color(0, 0, 0, 210));
@@ -354,18 +387,18 @@ public class ClockOverlay {
     }
 
     private class SettingsDialog extends JDialog {
-        final int CARD_W = 440;
-        final int M = 10;
-        final int PAD = 14;
-        final int HEAD_H = 46;
-        final int ROW_SIZE = 64, ROW_COLOR = 64, ROW_OUTLINE = 58, ROW_AUTO = 66, ROW_HOTKEY = 58, ROW_GAP = 10;
+        final int CARD_W = 372;
+        final int M = 8;
+        final int PAD = 11;
+        final int HEAD_H = 38;
+        final int ROW_SIZE = 54, ROW_COLOR = 54, ROW_OUTLINE = 50, ROW_BARE = 50, ROW_AUTO = 54, ROW_HOTKEY = 50, ROW_GAP = 8;
 
         int cardH;
-        int ySize, yColor, yOutline, yAuto, yHotkey;
+        int ySize, yColor, yOutline, yBare, yAuto, yHotkey;
 
         ZSegmented segSize;
         ZSwatches swatches;
-        ZToggle tgOutline, tgAuto;
+        ZToggle tgOutline, tgBare, tgAuto;
         ZField fHotkey;
         ZButton bClose, bSave;
         ZIconButton bX;
@@ -385,11 +418,12 @@ public class ClockOverlay {
             ySize = y;      y += ROW_SIZE + ROW_GAP;
             yColor = y;     y += ROW_COLOR + ROW_GAP;
             yOutline = y;   y += ROW_OUTLINE + ROW_GAP;
+            yBare = y;      y += ROW_BARE + ROW_GAP;
             yAuto = y;      y += ROW_AUTO + ROW_GAP;
             yHotkey = y;    y += ROW_HOTKEY;
-            y += 14;
+            y += 10;
             int yButtons = y;
-            y += 36;
+            y += 30;
             cardH = y + PAD;
 
             setSize(CARD_W + M * 2, cardH + M * 2);
@@ -419,24 +453,25 @@ public class ClockOverlay {
                     int wRow = CARD_W - PAD * 2;
 
                     /* шапка */
-                    int hx = x0 + 2, hy = M + 22;
+                    int hx = x0 + 2, hy = M + 18;
                     g.setColor(new Color(0x35, 0xE0, 0xA1, 45));
-                    g.fill(new Ellipse2D.Float(hx - 5, hy - 5, 10, 10));
+                    g.fill(new Ellipse2D.Float(hx - 4, hy - 4, 8, 8));
                     g.setColor(GREEN);
-                    g.fill(new Ellipse2D.Float(hx - 3, hy - 3, 6, 6));
+                    g.fill(new Ellipse2D.Float(hx - 2.5f, hy - 2.5f, 5, 5));
 
-                    g.setFont(tracked(ui(11.5f, Font.BOLD), 0.14f));
+                    g.setFont(tracked(ui(10.5f, Font.BOLD), 0.14f));
                     g.setColor(TEXT);
-                    g.drawString("CLOCK OVERLAY", hx + 12, hy + 4);
+                    g.drawString("CLOCK OVERLAY", hx + 11, hy + 4);
 
-                    g.setFont(ui(9.5f, Font.PLAIN));
+                    g.setFont(ui(8.5f, Font.PLAIN));
                     g.setColor(DIM);
-                    g.drawString("мини-часы поверх всех окон", hx + 12, hy + 17);
+                    g.drawString("мини-часы поверх всех окон", hx + 11, hy + 15);
 
                     /* карточки */
                     drawCard(g, x0, M + ySize, wRow, ROW_SIZE);
                     drawCard(g, x0, M + yColor, wRow, ROW_COLOR);
                     drawCard(g, x0, M + yOutline, wRow, ROW_OUTLINE);
+                    drawCard(g, x0, M + yBare, wRow, ROW_BARE);
                     drawCard(g, x0, M + yAuto, wRow, ROW_AUTO);
                     drawCard(g, x0, M + yHotkey, wRow, ROW_HOTKEY);
 
@@ -444,13 +479,16 @@ public class ClockOverlay {
                     rowTitle(g, x0, M + ySize, "РАЗМЕР", "размер цифр виджета", false);
                     rowTitle(g, x0, M + yColor, "ЦВЕТ", "цвет цифр", false);
 
-                    glyph(g, x0 + 14, M + yOutline + ROW_OUTLINE / 2 - 8, 16, 0);
+                    glyph(g, x0 + 14, M + yOutline + ROW_OUTLINE / 2 - 7, 14, 0);
                     rowTitle(g, x0, M + yOutline, "ОБВОДКА ТЕКСТА", "чёрная кайма вокруг цифр", true);
 
-                    checkSquare(g, x0 + 14, M + yAuto + ROW_AUTO / 2 - 9, 18);
+                    glyphBare(g, x0 + 14, M + yBare + ROW_BARE / 2 - 7, 14);
+                    rowTitle(g, x0, M + yBare, "БЕЗ ПОДЛОЖКИ", "только белое время с обводкой", true);
+
+                    checkSquare(g, x0 + 14, M + yAuto + ROW_AUTO / 2 - 8, 16);
                     rowTitle(g, x0, M + yAuto, "АВТОЗАПУСК В ТРЕЕ", "стартует при входе в Windows", true);
 
-                    glyph(g, x0 + 14, M + yHotkey + ROW_HOTKEY / 2 - 8, 16, 3);
+                    glyph(g, x0 + 14, M + yHotkey + ROW_HOTKEY / 2 - 7, 14, 3);
                     rowTitle(g, x0, M + yHotkey, "ХОТКЕЙ", "скрыть / показать", true);
 
                     g.dispose();
@@ -467,23 +505,27 @@ public class ClockOverlay {
             int idx = 0;
             for (int i = 0; i < FONT_SIZES.length; i++) if (FONT_SIZES[i] == fontSize) { idx = i; break; }
             segSize.setSelected(idx);
-            segSize.setBounds(x0 + wRow - 8 - 210, M + ySize + 17, 210, 30);
+            segSize.setBounds(x0 + wRow - 6 - 186, M + ySize + 14, 186, 26);
             root.add(segSize);
 
             swatches = new ZSwatches(COLORS);
             int cIdx = 0;
             for (int i = 0; i < COLORS.length; i++) if (COLORS[i].equals(textColor)) { cIdx = i; break; }
             swatches.setSelected(cIdx);
-            swatches.setBounds(x0 + wRow - 8 - 150, M + yColor + 17, 150, 30);
+            swatches.setBounds(x0 + wRow - 6 - 136, M + yColor + 14, 136, 26);
             root.add(swatches);
 
             tgOutline = new ZToggle(showOutline);
-            tgOutline.setBounds(x0 + wRow - 8 - 44, M + yOutline + (ROW_OUTLINE - 24) / 2, 44, 24);
+            tgOutline.setBounds(x0 + wRow - 6 - 40, M + yOutline + (ROW_OUTLINE - 20) / 2, 40, 20);
             root.add(tgOutline);
+
+            tgBare = new ZToggle(bare);
+            tgBare.setBounds(x0 + wRow - 6 - 40, M + yBare + (ROW_BARE - 20) / 2, 40, 20);
+            root.add(tgBare);
 
             tgAuto = new ZToggle(autostart);
             tgAuto.setEnabled(canAutostart());
-            tgAuto.setBounds(x0 + wRow - 8 - 44, M + yAuto + (ROW_AUTO - 24) / 2, 44, 24);
+            tgAuto.setBounds(x0 + wRow - 6 - 40, M + yAuto + (ROW_AUTO - 20) / 2, 40, 20);
             tgAuto.setListener(on -> {
                 autostart = on;
                 boolean ok = setAutostart(on);
@@ -496,7 +538,7 @@ public class ClockOverlay {
             root.add(tgAuto);
 
             fHotkey = new ZField(hotkey);
-            fHotkey.setBounds(x0 + wRow - 8 - 160, M + yHotkey + (ROW_HOTKEY - 30) / 2, 160, 30);
+            fHotkey.setBounds(x0 + wRow - 6 - 140, M + yHotkey + (ROW_HOTKEY - 26) / 2, 140, 26);
             fHotkey.addMouseListener(new MouseAdapter() {
                 @Override public void mouseClicked(MouseEvent e) {
                     if (recordingMode) return;
@@ -516,17 +558,17 @@ public class ClockOverlay {
             root.add(fHotkey);
 
             bClose = new ZButton("ЗАКРЫТЬ", false);
-            bClose.setBounds(x0 + wRow - 8 - 100 - 8 - 130, M + yButtons, 100, 36);
+            bClose.setBounds(x0 + wRow - 6 - 92 - 8 - 118, M + yButtons, 92, 30);
             bClose.addActionListener(e -> { recordingMode = false; recordingCallback = null; dispose(); });
             root.add(bClose);
 
             bSave = new ZButton("СОХРАНИТЬ", true);
-            bSave.setBounds(x0 + wRow - 8 - 130, M + yButtons, 130, 36);
+            bSave.setBounds(x0 + wRow - 6 - 118, M + yButtons, 118, 30);
             bSave.addActionListener(e -> apply());
             root.add(bSave);
 
             bX = new ZIconButton();
-            bX.setBounds(M + CARD_W - PAD - 24, M + 12, 24, 24);
+            bX.setBounds(M + CARD_W - PAD - 20, M + 9, 20, 20);
             bX.addActionListener(e -> { recordingMode = false; recordingCallback = null; dispose(); });
             root.add(bX);
 
@@ -563,11 +605,12 @@ public class ClockOverlay {
             textColor = COLORS[swatches.getSelected()];
             hotkey = capturedHotkey;
             showOutline = tgOutline.isOn();
+            bare = tgBare.isOn();
             recordingMode = false;
             recordingCallback = null;
             autostart = tgAuto.isOn();
             setAutostart(autostart);
-            window.repaint();
+            window.relayout();
             saveConfig();
             dispose();
         }
@@ -581,13 +624,26 @@ public class ClockOverlay {
         }
 
         private void rowTitle(Graphics2D g, int x0, int y, String title, String sub, boolean withIcon) {
-            int tx = x0 + (withIcon ? 44 : 14);
-            g.setFont(tracked(ui(9.5f, Font.BOLD), 0.10f));
+            int tx = x0 + (withIcon ? 38 : 14);
+            g.setFont(tracked(ui(8.5f, Font.BOLD), 0.10f));
             g.setColor(TEXT);
-            g.drawString(title, tx, y + 26);
-            g.setFont(ui(9f, Font.PLAIN));
+            g.drawString(title, tx, y + 21);
+            g.setFont(ui(8f, Font.PLAIN));
             g.setColor(MUTE);
-            g.drawString(sub, tx, y + 41);
+            g.drawString(sub, tx, y + 33);
+        }
+
+        /** иконка «без подложки»: рамка перечёркнутая */
+        private void glyphBare(Graphics2D g, int x, int y, int s) {
+            Graphics2D gg = (Graphics2D) g.create();
+            gg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            gg.setColor(new Color(0x8B, 0x94, 0x98));
+            gg.setStroke(new BasicStroke(1.3f));
+            gg.draw(new RoundRectangle2D.Float(x, y, s, s, 4, 4));
+            gg.setColor(new Color(0x35, 0xE0, 0xA1, 170));
+            gg.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            gg.drawLine(x + 3, y + s - 3, x + s - 3, y + 3);
+            gg.dispose();
         }
 
         private void checkSquare(Graphics2D g, int x, int y, int s) {
@@ -686,6 +742,7 @@ public class ClockOverlay {
                 visible = Boolean.parseBoolean(c.getProperty("visible", "true"));
                 hotkey = c.getProperty("hotkey", "F8");
                 showOutline = Boolean.parseBoolean(c.getProperty("showOutline", "true"));
+                bare = Boolean.parseBoolean(c.getProperty("bare", "false"));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -703,6 +760,7 @@ public class ClockOverlay {
             c.setProperty("visible", String.valueOf(visible));
             c.setProperty("hotkey", hotkey);
             c.setProperty("showOutline", String.valueOf(showOutline));
+            c.setProperty("bare", String.valueOf(bare));
             try (OutputStream out = Files.newOutputStream(Paths.get(CONFIG_FILE))) {
                 c.store(out, "ClockOverlay config");
             }

@@ -4,6 +4,7 @@
 A tiny always-on-top clock widget for Windows — dark card UI, green accent, toggles, autostart.
 
 ![widget](docs/widget.png)
+![no shell](docs/bare.png)
 ![settings](docs/settings.png)
 
 ---
@@ -15,18 +16,19 @@ A tiny always-on-top clock widget for Windows — dark card UI, green accent, to
 Перетаскивается мышью, прячется по хоткею, живёт в трее.
 
 ### Возможности
-- **Мини-виджет** в стиле тёмной карточки: зелёная точка-индикатор, подпись `CLOCK`, крупные цифры
+- **Мини-виджет**: зелёная точка-индикатор + время, без лишних подписей
+- **Без подложки** — тумблер: карточка полностью убирается, остаётся только белое время с чёрной обводкой
 - **Перетаскивание** левой кнопкой, позиция запоминается
 - **Прозрачный фон** + мягкая тень, скруглённые углы, подсветка рамки при наведении
 - **Трей**: показать/скрыть, настройки, выход; двойной клик по иконке — скрыть/показать
 - **Хоткей** (по умолчанию `F8`) — глобальный, работает в любой программе
-- **Настройки** в том же стиле: размер цифр, цвет, обводка текста, хоткей
+- **Настройки** в том же стиле: размер цифр (12 / 14 / 18), цвет, обводка текста, без подложки, хоткей
 - **Автозапуск в трее** — тумблер прямо в настройках (пишется в `HKCU\...\Run`, без vbs-костылей)
 - **Обводка текста** — чёрная кайма вокруг цифр, чтобы читалось на любых обоях
 - Настройки хранятся в `%APPDATA%\ClockOverlay\config.properties`
 
 ### Установка
-1. Скачай `ClockOverlay-2.0.0-win-x64.zip` из релизов и распакуй, например в `C:\Apps\ClockOverlay`
+1. Скачай `ClockOverlay-2.1.0-win-x64.zip` из релизов и распакуй, например в `C:\Apps\ClockOverlay`
 2. Запусти `ClockOverlay.exe`
 3. ПКМ по плашке → **Настройки** → включи **АВТОЗАПУСК В ТРЕЕ**
 
@@ -45,7 +47,7 @@ Java ставить не нужно — внутри свой рантайм (jl
 Нужен JDK 21+ (javac, jar, jlink, jpackage) в `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.0.0 -Zip
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.0 -Zip
 ```
 
 Скрипт делает: `javac` → fat-jar (+ JNativeHook) → `jlink` (java.base, java.desktop, java.logging) → `jpackage --type app-image` → zip.
@@ -77,18 +79,19 @@ A tiny always-on-top clock card that stays above every window and never gets in 
 Drag it, hide it with a hotkey, control it from the tray.
 
 ### Features
-- **Mini widget** in dark-card style: green status dot, `CLOCK` caption, bold digits
+- **Mini widget**: green status dot + time, no captions
+- **No shell** toggle — the card disappears entirely, leaving only white time with a black outline
 - **Drag** with the left mouse button, position is remembered
 - **Transparent background** with a soft shadow, rounded corners, border highlight on hover
 - **Tray menu**: show/hide, settings, exit; double-click the icon to toggle
 - **Global hotkey** (default `F8`) — works in any app
-- **Settings** in the same style: font size, colour, text outline, hotkey
+- **Settings** in the same style: font size (12 / 14 / 18), colour, text outline, no shell, hotkey
 - **Run at logon** toggle right in settings (writes `HKCU\...\Run`, no vbs hacks)
 - **Text outline** — black halo around digits for readability on any wallpaper
 - Config: `%APPDATA%\ClockOverlay\config.properties`
 
 ### Install
-1. Grab `ClockOverlay-2.0.0-win-x64.zip` from Releases and unpack it, e.g. to `C:\Apps\ClockOverlay`
+1. Grab `ClockOverlay-2.1.0-win-x64.zip` from Releases and unpack it, e.g. to `C:\Apps\ClockOverlay`
 2. Run `ClockOverlay.exe`
 3. Right-click the card → **Настройки** → enable **АВТОЗАПУСК В ТРЕЕ**
 
@@ -98,7 +101,7 @@ No Java needed — the runtime is bundled (jlink).
 JDK 21+ with `javac`, `jar`, `jlink`, `jpackage` in `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.0.0 -Zip
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.0 -Zip
 ```
 
 ### Notes
