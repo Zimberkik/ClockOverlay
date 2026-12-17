@@ -116,16 +116,15 @@ public class ClockOverlay {
 
     /* ================= виджет ================= */
     private class WidgetWindow extends JWindow {
-        static final int MARGIN = 8;    // поле под тень
-        static final int PAD_L = 11;
-        static final int PAD_R = 12;
-        static final int PAD_T = 7;
-        static final int PAD_B = 7;
-        static final int TIME_H = 16;
-        static final int RADIUS = 9;
+        static final int MARGIN = 7;    // поле под тень
+        static final int PAD_L = 10;
+        static final int PAD_R = 11;
+        static final int PAD_T = 5;
+        static final int PAD_B = 5;
+        static final int TIME_H = 14;
+        static final int RADIUS = 8;
 
-        final Font fHead = tracked(ui(7.5f, Font.BOLD), 0.18f);
-        final Font fTime = new Font("Consolas", Font.BOLD, 15);
+        final Font fTime = new Font("Consolas", Font.BOLD, 13);
 
         int cardW, cardH;
 
@@ -135,13 +134,11 @@ public class ClockOverlay {
             setFocusableWindowState(false);
             setLayout(null);
 
-            FontMetrics fmHead = getFontMetrics(fHead);
             FontMetrics fmTime = getFontMetrics(fTime);
-            int headW = fmHead.stringWidth("CLOCK");
             int timeW = fmTime.stringWidth("00:00");
 
-            // один ряд: ● CLOCK | 00:28
-            cardW = PAD_L + 5 + 6 + headW + 7 + 1 + 8 + timeW + PAD_R;
+            // только время: ● 00:28
+            cardW = PAD_L + 5 + 7 + timeW + PAD_R;
             cardH = PAD_T + TIME_H + PAD_B;
 
             setSize(cardW + MARGIN * 2, cardH + MARGIN * 2);
@@ -235,22 +232,10 @@ public class ClockOverlay {
             g.setColor(GREEN);
             g.fill(new Ellipse2D.Float(dotX - 2.5f, cy - 2.5f, 5, 5));
 
-            // подпись CLOCK
-            g.setFont(fHead);
-            FontMetrics fmH = g.getFontMetrics();
-            int labelX = dotX + 8;
-            g.setColor(DIM);
-            g.drawString("CLOCK", labelX, cy + fmH.getAscent() / 2f - 1);
-
-            // разделитель
-            int sepX = labelX + fmH.stringWidth("CLOCK") + 7;
-            g.setColor(new Color(0x30, 0x39, 0x3D));
-            g.fillRect(sepX, cy - 6, 1, 12);
-
             // время
             g.setFont(fTime);
             FontMetrics fmT = g.getFontMetrics();
-            float tx = sepX + 8;
+            float tx = dotX + 7;
             float ty = cy + fmT.getAscent() / 2f - 1;
 
             if (showOutline) {
