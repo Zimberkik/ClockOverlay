@@ -424,7 +424,7 @@ public class ClockOverlay {
         ZSwatches swatches;
         ZToggle tgOutline, tgBare, tgAuto;
         ZField fHotkey;
-        ZButton bClose, bSave;
+        ZButton bClose;
         ZIconButton bX;
 
         String capturedHotkey;
@@ -530,6 +530,7 @@ public class ClockOverlay {
             for (int i = 0; i < FONT_SIZES.length; i++) if (FONT_SIZES[i] == fontSize) { idx = i; break; }
             segSize.setSelected(idx);
             segSize.setBounds(x0 + wRow - 6 - 186, M + ySize + 14, 186, 26);
+            segSize.setChangeListener(this::liveApply);
             root.add(segSize);
 
             swatches = new ZSwatches(COLORS);
@@ -537,14 +538,17 @@ public class ClockOverlay {
             for (int i = 0; i < COLORS.length; i++) if (COLORS[i].equals(textColor)) { cIdx = i; break; }
             swatches.setSelected(cIdx);
             swatches.setBounds(x0 + wRow - 6 - 136, M + yColor + 14, 136, 26);
+            swatches.setChangeListener(this::liveApply);
             root.add(swatches);
 
             tgOutline = new ZToggle(showOutline);
             tgOutline.setBounds(x0 + wRow - 6 - 40, M + yOutline + (ROW_OUTLINE - 20) / 2, 40, 20);
+            tgOutline.setListener(on -> liveApply());
             root.add(tgOutline);
 
             tgBare = new ZToggle(bare);
             tgBare.setBounds(x0 + wRow - 6 - 40, M + yBare + (ROW_BARE - 20) / 2, 40, 20);
+            tgBare.setListener(on -> liveApply());
             root.add(tgBare);
 
             tgAuto = new ZToggle(autostart);
@@ -557,6 +561,7 @@ public class ClockOverlay {
                     autostart = !on;
                     tgAuto.setOn(!on);
                 }
+                saveConfig();
                 root.repaint();
             });
             root.add(tgAuto);
@@ -573,6 +578,7 @@ public class ClockOverlay {
                         if (keyText != null) {
                             capturedHotkey = keyText;
                             fHotkey.setText(keyText);
+                            liveApply();
                         } else {
                             fHotkey.setText(capturedHotkey);
                         }
@@ -582,14 +588,9 @@ public class ClockOverlay {
             root.add(fHotkey);
 
             bClose = new ZButton("ЗАКРЫТЬ", false);
-            bClose.setBounds(x0 + wRow - 6 - 92 - 8 - 118, M + yButtons, 92, 30);
+            bClose.setBounds(x0 + wRow - 6 - 118, M + yButtons, 118, 30);
             bClose.addActionListener(e -> { recordingMode = false; recordingCallback = null; dispose(); });
             root.add(bClose);
-
-            bSave = new ZButton("СОХРАНИТЬ", true);
-            bSave.setBounds(x0 + wRow - 6 - 118, M + yButtons, 118, 30);
-            bSave.addActionListener(e -> apply());
-            root.add(bSave);
 
             bX = new ZIconButton();
             bX.setBounds(M + CARD_W - PAD - 20, M + 9, 20, 20);
@@ -624,19 +625,15 @@ public class ClockOverlay {
             });
         }
 
-        private void apply() {
+        /** всё применяется сразу при переключении — без кнопки «Сохранить» */
+        private void liveApply() {
             fontSize = FONT_SIZES[segSize.getSelected()];
             textColor = COLORS[swatches.getSelected()];
-            hotkey = capturedHotkey;
             showOutline = tgOutline.isOn();
             bare = tgBare.isOn();
-            recordingMode = false;
-            recordingCallback = null;
-            autostart = tgAuto.isOn();
-            setAutostart(autostart);
+            hotkey = capturedHotkey;
             window.resetVisuals();
             saveConfig();
-            dispose();
         }
 
         private void drawCard(Graphics2D g, int x, int y, int w, int h) {
@@ -917,6 +914,7 @@ public class ClockOverlay {
         private final String[] opts;
         private int selected;
         private int hoverIdx = -1;
+        private Runnable onChange;
 
         ZSegmented(String[] opts) {
             this.opts = opts;
@@ -930,7 +928,11 @@ public class ClockOverlay {
                 @Override public void mouseExited(MouseEvent e) { hoverIdx = -1; repaint(); }
                 @Override public void mouseClicked(MouseEvent e) {
                     int i = idxAt(e.getX());
-                    if (i >= 0) { selected = i; repaint(); }
+                    if (i >= 0 && i != selected) {
+                        selected = i;
+                        repaint();
+                        if (onChange != null) onChange.run();
+                    }
                 }
             });
             addMouseMotionListener(new MouseMotionAdapter() {
@@ -949,6 +951,7 @@ public class ClockOverlay {
 
         int getSelected() { return selected; }
         void setSelected(int i) { selected = i; repaint(); }
+        void setChangeListener(Runnable r) { this.onChange = r; }
 
         @Override protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create();
@@ -989,6 +992,7 @@ public class ClockOverlay {
         private final Color[] colors;
         private int selected;
         private int hoverIdx = -1;
+        private Runnable onChange;
 
         ZSwatches(Color[] colors) {
             this.colors = colors;
@@ -999,7 +1003,11 @@ public class ClockOverlay {
                 @Override public void mouseExited(MouseEvent e) { hoverIdx = -1; repaint(); }
                 @Override public void mouseClicked(MouseEvent e) {
                     int i = idxAt(e.getX());
-                    if (i >= 0) { selected = i; repaint(); }
+                    if (i >= 0 && i != selected) {
+                        selected = i;
+                        repaint();
+                        if (onChange != null) onChange.run();
+                    }
                 }
             };
             addMouseListener(ma);
@@ -1019,6 +1027,7 @@ public class ClockOverlay {
 
         int getSelected() { return selected; }
         void setSelected(int i) { selected = i; repaint(); }
+        void setChangeListener(Runnable r) { this.onChange = r; }
 
         @Override protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create();

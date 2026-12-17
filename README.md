@@ -28,7 +28,7 @@ A tiny always-on-top clock widget for Windows — dark card UI, green accent, to
 - Настройки хранятся в `%APPDATA%\ClockOverlay\config.properties`
 
 ### Установка
-1. Скачай `ClockOverlay-2.1.2-win-x64.zip` из релизов и распакуй, например в `C:\Apps\ClockOverlay`
+1. Скачай `ClockOverlay-2.1.3-win-x64.zip` из релизов и распакуй, например в `C:\Apps\ClockOverlay`
 2. Запусти `ClockOverlay.exe`
 3. ПКМ по плашке → **Настройки** → включи **АВТОЗАПУСК В ТРЕЕ**
 
@@ -47,7 +47,7 @@ Java ставить не нужно — внутри свой рантайм (jl
 Нужен JDK 21+ (javac, jar, jlink, jpackage) в `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.2 -Zip
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.3 -Zip
 ```
 
 Скрипт делает: `javac` → fat-jar (+ JNativeHook) → `jlink` (java.base, java.desktop, java.logging) → `jpackage --type app-image` → zip.
@@ -91,7 +91,7 @@ Drag it, hide it with a hotkey, control it from the tray.
 - Config: `%APPDATA%\ClockOverlay\config.properties`
 
 ### Install
-1. Grab `ClockOverlay-2.1.2-win-x64.zip` from Releases and unpack it, e.g. to `C:\Apps\ClockOverlay`
+1. Grab `ClockOverlay-2.1.3-win-x64.zip` from Releases and unpack it, e.g. to `C:\Apps\ClockOverlay`
 2. Run `ClockOverlay.exe`
 3. Right-click the card → **Настройки** → enable **АВТОЗАПУСК В ТРЕЕ**
 
@@ -101,7 +101,7 @@ No Java needed — the runtime is bundled (jlink).
 JDK 21+ with `javac`, `jar`, `jlink`, `jpackage` in `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.2 -Zip
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.3 -Zip
 ```
 
 ### Notes
