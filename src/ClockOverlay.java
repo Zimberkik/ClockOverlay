@@ -132,7 +132,7 @@ public class ClockOverlay {
         static final int PAD_R = 10;
         static final int PAD_T = 4;
         static final int PAD_B = 4;
-        static final int RADIUS = 8;
+        static final int RADIUS = 5;
         static final int BARE_PAD = 2;  // поле под обводку в режиме без подложки
 
         Font fTime;
@@ -273,9 +273,9 @@ public class ClockOverlay {
             // карточка (без тени)
             g.setColor(hover ? CARD_HI : CARD);
             g.fillRoundRect(m, m, cardW, cardH, RADIUS * 2, RADIUS * 2);
-            g.setStroke(new BasicStroke(1f));
+            g.setStroke(new BasicStroke(2f));
             g.setColor(hover ? new Color(0x3A, 0x50, 0x4A) : BORDER);
-            g.draw(new RoundRectangle2D.Float(m + 0.5f, m + 0.5f, cardW - 1f, cardH - 1f, RADIUS * 2, RADIUS * 2));
+            g.draw(new RoundRectangle2D.Float(m + 1f, m + 1f, cardW - 2f, cardH - 2f, RADIUS * 2, RADIUS * 2));
 
             int dotX = m + PAD_L + 2;
 
