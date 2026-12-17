@@ -127,7 +127,7 @@ public class ClockOverlay {
 
     /* ================= виджет ================= */
     private class WidgetWindow extends JWindow {
-        static final int MARGIN = 7;    // поле под тень
+        static final int MARGIN = 0;    // без тени — карточка по краю окна
         static final int PAD_L = 9;
         static final int PAD_R = 10;
         static final int PAD_T = 4;
@@ -136,6 +136,8 @@ public class ClockOverlay {
         static final int BARE_PAD = 2;  // поле под обводку в режиме без подложки
 
         Font fTime;
+        float dotDy;   // смещение центра цифр от базовой линии (по реальным метрикам)
+        float glyphH;  // реальная высота цифр
 
         int cardW, cardH;
 
@@ -197,6 +199,12 @@ public class ClockOverlay {
             fTime = new Font("Consolas", Font.BOLD, fontSize);
             FontMetrics fm = getFontMetrics(fTime);
             int timeW = fm.stringWidth("00:00");
+
+            // центр цифр по контуру глифа «0» — точка встаёт ровно по времени
+            Rectangle2D db = fTime.createGlyphVector(
+                    new java.awt.font.FontRenderContext(null, true, true), "0").getVisualBounds();
+            dotDy = (float) db.getCenterY();
+            glyphH = (float) db.getHeight();
             if (bare) {
                 cardW = timeW;
                 cardH = fm.getHeight();
@@ -204,9 +212,9 @@ public class ClockOverlay {
                 setShape(new Rectangle2D.Double(0, 0, getWidth(), getHeight()));
             } else {
                 cardW = PAD_L + 5 + 7 + timeW + PAD_R;
-                cardH = PAD_T + fm.getHeight() + PAD_B;
+                cardH = PAD_T + (int) Math.ceil(glyphH) + PAD_B;
                 setSize(cardW + MARGIN * 2, cardH + MARGIN * 2);
-                setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), RADIUS * 2 + 6, RADIUS * 2 + 6));
+                setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), RADIUS * 2, RADIUS * 2));
             }
             // setShape иногда сбрасывает прозрачность — возвращаем её принудительно
             setBackground(new Color(0, 0, 0, 0));
@@ -262,37 +270,26 @@ public class ClockOverlay {
                 return;
             }
 
-            int w = getWidth();
-            int h = getHeight();
-
-            // мягкая тень
-            for (int i = m; i >= 1; i--) {
-                g.setColor(new Color(0, 0, 0, 7));
-                g.fillRoundRect(m - i, m - i + 1, w - 2 * (m - i), h - 2 * (m - i),
-                        RADIUS * 2 + i * 2, RADIUS * 2 + i * 2);
-            }
-
-            // карточка
+            // карточка (без тени)
             g.setColor(hover ? CARD_HI : CARD);
             g.fillRoundRect(m, m, cardW, cardH, RADIUS * 2, RADIUS * 2);
             g.setStroke(new BasicStroke(1f));
             g.setColor(hover ? new Color(0x3A, 0x50, 0x4A) : BORDER);
             g.draw(new RoundRectangle2D.Float(m + 0.5f, m + 0.5f, cardW - 1f, cardH - 1f, RADIUS * 2, RADIUS * 2));
 
-            int cy = m + cardH / 2;
-
-            // зелёная точка
             int dotX = m + PAD_L + 2;
-            g.setColor(new Color(0x35, 0xE0, 0xA1, 45));
-            g.fill(new Ellipse2D.Float(dotX - 4, cy - 4, 8, 8));
-            g.setColor(GREEN);
-            g.fill(new Ellipse2D.Float(dotX - 2.5f, cy - 2.5f, 5, 5));
 
-            // время
+            // время — центрируем по контуру цифр, а не по метрикам шрифта
             g.setFont(fTime);
-            FontMetrics fmT = g.getFontMetrics();
             tx = dotX + 7;
-            ty = m + PAD_T + fmT.getAscent();
+            ty = m + cardH / 2f - dotDy;
+
+            // зелёная точка — маленькая и приглушённая, ровно по центру цифр
+            float cy = ty + dotDy;
+            g.setColor(new Color(0x35, 0xE0, 0xA1, 22));
+            g.fill(new Ellipse2D.Float(dotX - 3f, cy - 3f, 6, 6));
+            g.setColor(new Color(0x2A, 0xA8, 0x80));
+            g.fill(new Ellipse2D.Float(dotX - 1.8f, cy - 1.8f, 3.6f, 3.6f));
 
             // обводка — всегда включена (без настройки)
             {
@@ -422,7 +419,7 @@ public class ClockOverlay {
 
         ZSegmented segSize;
         ZSwatches swatches;
-        ZToggle tgBare, tgAuto;
+        ZToggle tgCard, tgAuto;
         ZField fHotkey;
         ZButton bClose;
         ZIconButton bX;
@@ -501,8 +498,8 @@ public class ClockOverlay {
                     rowTitle(g, x0, M + ySize, "РАЗМЕР", "размер цифр виджета", false);
                     rowTitle(g, x0, M + yColor, "ЦВЕТ", "цвет цифр", false);
 
-                    glyphBare(g, x0 + 14, M + yBare + ROW_BARE / 2 - 7, 14);
-                    rowTitle(g, x0, M + yBare, "БЕЗ ПОДЛОЖКИ", "только белое время с обводкой", true);
+                    glyphCard(g, x0 + 14, M + yBare + ROW_BARE / 2 - 7, 14);
+                    rowTitle(g, x0, M + yBare, "ПОДЛОЖКА", "тёмная карточка под временем", true);
 
                     checkSquare(g, x0 + 14, M + yAuto + ROW_AUTO / 2 - 8, 16);
                     rowTitle(g, x0, M + yAuto, "АВТОЗАПУСК В ТРЕЕ", "стартует при входе в Windows", true);
@@ -536,10 +533,10 @@ public class ClockOverlay {
             swatches.setChangeListener(this::liveApply);
             root.add(swatches);
 
-            tgBare = new ZToggle(bare);
-            tgBare.setBounds(x0 + wRow - 6 - 40, M + yBare + (ROW_BARE - 20) / 2, 40, 20);
-            tgBare.setListener(on -> liveApply());
-            root.add(tgBare);
+            tgCard = new ZToggle(!bare);
+            tgCard.setBounds(x0 + wRow - 6 - 40, M + yBare + (ROW_BARE - 20) / 2, 40, 20);
+            tgCard.setListener(on -> liveApply());
+            root.add(tgCard);
 
             tgAuto = new ZToggle(autostart);
             tgAuto.setEnabled(canAutostart());
@@ -619,7 +616,7 @@ public class ClockOverlay {
         private void liveApply() {
             fontSize = FONT_SIZES[segSize.getSelected()];
             textColor = COLORS[swatches.getSelected()];
-            bare = tgBare.isOn();
+            bare = !tgCard.isOn();
             hotkey = capturedHotkey;
             window.resetVisuals();
             saveConfig();
@@ -643,16 +640,20 @@ public class ClockOverlay {
             g.drawString(sub, tx, y + 33);
         }
 
-        /** иконка «без подложки»: рамка перечёркнутая */
-        private void glyphBare(Graphics2D g, int x, int y, int s) {
+        /** иконка «подложка»: карточка с зелёной точкой */
+        private void glyphCard(Graphics2D g, int x, int y, int s) {
             Graphics2D gg = (Graphics2D) g.create();
             gg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            gg.setColor(new Color(0x1C, 0x21, 0x25));
+            gg.fill(new RoundRectangle2D.Float(x, y, s, s, 4, 4));
             gg.setColor(new Color(0x8B, 0x94, 0x98));
-            gg.setStroke(new BasicStroke(1.3f));
-            gg.draw(new RoundRectangle2D.Float(x, y, s, s, 4, 4));
-            gg.setColor(new Color(0x35, 0xE0, 0xA1, 170));
-            gg.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-            gg.drawLine(x + 3, y + s - 3, x + s - 3, y + 3);
+            gg.setStroke(new BasicStroke(1.2f));
+            gg.draw(new RoundRectangle2D.Float(x + 0.5f, y + 0.5f, s - 1f, s - 1f, 4, 4));
+            gg.setColor(new Color(0x2A, 0xA8, 0x80));
+            gg.fill(new Ellipse2D.Float(x + 3, y + s / 2f - 1.5f, 3, 3));
+            gg.setColor(new Color(0x8B, 0x94, 0x98));
+            gg.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            gg.drawLine(x + 8, y + s / 2 - 1, x + s - 3, y + s / 2 - 1);
             gg.dispose();
         }
 
