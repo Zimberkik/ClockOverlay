@@ -128,11 +128,11 @@ public class ClockOverlay {
     /* ================= виджет ================= */
     private class WidgetWindow extends JWindow {
         static final int MARGIN = 0;    // без тени — карточка по краю окна
-        static final int PAD_L = 9;
-        static final int PAD_R = 10;
-        static final int PAD_T = 4;
-        static final int PAD_B = 4;
-        static final int RADIUS = 5;
+        static final int PAD_L = 10;
+        static final int PAD_R = 11;
+        static final int PAD_T = 6;
+        static final int PAD_B = 6;
+        static final int RADIUS = 7;
         static final int BARE_PAD = 2;  // поле под обводку в режиме без подложки
 
         Font fTime;
@@ -270,12 +270,9 @@ public class ClockOverlay {
                 return;
             }
 
-            // карточка (без тени)
-            g.setColor(hover ? CARD_HI : CARD);
+            // подложка — просто чёрный полупрозрачный фон, без рамки и тени
+            g.setColor(hover ? new Color(0, 0, 0, 175) : new Color(0, 0, 0, 145));
             g.fillRoundRect(m, m, cardW, cardH, RADIUS * 2, RADIUS * 2);
-            g.setStroke(new BasicStroke(2f));
-            g.setColor(hover ? new Color(0x3A, 0x50, 0x4A) : BORDER);
-            g.draw(new RoundRectangle2D.Float(m + 1f, m + 1f, cardW - 2f, cardH - 2f, RADIUS * 2, RADIUS * 2));
 
             int dotX = m + PAD_L + 2;
 
