@@ -813,7 +813,7 @@ public class ClockOverlay {
 
         int cx = size / 2, cy = size / 2;
         int rad = (int) (box * 0.30);
-        g.setColor(new Color(0x35, 0xE0, 0xA1));
+        g.setColor(new Color(0xA7, 0x8B, 0xFA));
         g.setStroke(new BasicStroke(Math.max(1.6f, size / 14f)));
         g.draw(new Ellipse2D.Float(cx - rad, cy - rad, rad * 2, rad * 2));
 

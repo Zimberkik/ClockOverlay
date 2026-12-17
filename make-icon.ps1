@@ -39,7 +39,7 @@ foreach ($s in $sizes) {
     $cx = $s / 2.0
     $cy = $s / 2.0
     $r = $box * 0.30
-    $penG = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 0x35, 0xE0, 0xA1)), ([single][Math]::Max(1.5, $s / 14))
+    $penG = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 0xA7, 0x8B, 0xFA)), ([single][Math]::Max(1.5, $s / 14))
     $g.DrawEllipse($penG, [single]($cx - $r), [single]($cy - $r), [single]($r * 2), [single]($r * 2))
 
     $penW = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 0xF1, 0xF5, 0xF4)), ([single][Math]::Max(1.5, $s / 13))
