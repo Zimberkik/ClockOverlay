@@ -28,11 +28,13 @@ A tiny always-on-top clock widget for Windows — dark card UI, green accent, to
 - Настройки хранятся в `%APPDATA%\ClockOverlay\config.properties`
 
 ### Установка
-1. Скачай `ClockOverlay-2.1-win-x64.zip` из релизов и распакуй, например в `C:\Apps\ClockOverlay`
-2. Запусти `ClockOverlay.exe`
-3. ПКМ по плашке → **Настройки** → включи **АВТОЗАПУСК В ТРЕЕ**
+**Установщик (проще):** скачай `ClockOverlay-Setup-2.1.exe` из релизов, запусти, выбери папку и галочки (ярлыки, автозапуск, запуск после установки). Он распакует приложение, сделает ярлыки, запишет Run-автозапуск и добавит пункт в «Программы и компоненты» — там же `ClockOverlayUninstall.exe`. RU/EN — переключатель в шапке.
 
-Java ставить не нужно — внутри свой рантайм (jlink).
+**Портативно:** скачай `ClockOverlay-2.1-win-x64.zip`, распакуй, например в `C:\Apps\ClockOverlay`, запусти `ClockOverlay.exe`.
+
+Первый запуск: ПКМ по плашке → **Настройки** → включи **АВТОЗАПУСК В ТРЕЕ** (или галочка «Автозапуск» в установщике).
+
+Java ставить не нужно — внутри свой рантайм (jlink). Настройки лежат в `%APPDATA%\ClockOverlay` и при удалении не трогаются.
 
 ### Как пользоваться
 | Действие | Что делает |
@@ -59,13 +61,25 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1 -Zip
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
+Установщик (exe с payload внутри):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\build-setup.ps1 -Version 2.1
+```
+
+Результат в `setup\out`: `ClockOverlay-Setup-2.1.exe` (~33 МБ) и `ClockOverlayUninstall.exe`.
+Тихий режим для тестов: `ClockOverlay-Setup-2.1.exe /silent "<папка>" [auto]`.
+
 ### Структура
 ```
 src\ClockOverlay.java     весь код в одном файле
 assets\icon.ico           иконка exe (16…256)
 docs\*.png                скриншоты
 build.ps1                 сборка + zip
-install.ps1               установка в C:\Apps\ClockOverlay + автозапуск
+install.ps1               установка в C:\Apps\ClockOverlay + автозапуск (без инсталлятора)
+setup\src\Setup.cs        установщик (C# 5, WinForms, payload.zip внутри exe)
+setup\src\Uninstall.cs    деинсталлятор
+setup\build-setup.ps1     сборка Setup-<ver>.exe + ClockOverlayUninstall.exe
 make-icon.ps1             генерация иконки
 tools\shot.ps1            скриншот окна через PrintWindow (без воровства фокуса)
 ```
@@ -91,11 +105,13 @@ Drag it, hide it with a hotkey, control it from the tray.
 - Config: `%APPDATA%\ClockOverlay\config.properties`
 
 ### Install
-1. Grab `ClockOverlay-2.1-win-x64.zip` from Releases and unpack it, e.g. to `C:\Apps\ClockOverlay`
-2. Run `ClockOverlay.exe`
-3. Right-click the card → **Настройки** → enable **АВТОЗАПУСК В ТРЕЕ**
+**Installer (easiest):** grab `ClockOverlay-Setup-2.1.exe` from Releases, run it and pick the folder plus the checkboxes (shortcuts, autostart, launch after install). It unpacks the app, creates shortcuts, writes the Run autostart and registers itself in Programs and Features (`ClockOverlayUninstall.exe` lives there too). RU/EN switch in the header.
 
-No Java needed — the runtime is bundled (jlink).
+**Portable:** grab `ClockOverlay-2.1-win-x64.zip`, unpack it (e.g. to `C:\Apps\ClockOverlay`) and run `ClockOverlay.exe`.
+
+First run: right-click the card → **Settings** → enable **run at logon** (or tick “Start automatically” in the installer).
+
+No Java needed — the runtime is bundled (jlink). Settings live in `%APPDATA%\ClockOverlay` and are kept on uninstall.
 
 ### Build
 JDK 21+ with `javac`, `jar`, `jlink`, `jpackage` in `PATH`.
@@ -103,6 +119,15 @@ JDK 21+ with `javac`, `jar`, `jlink`, `jpackage` in `PATH`.
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1 -Zip
 ```
+
+Installer (single exe with the payload inside):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\setup\build-setup.ps1 -Version 2.1
+```
+
+Output in `setup\out`: `ClockOverlay-Setup-2.1.exe` (~33 MB) and `ClockOverlayUninstall.exe`.
+Silent mode for tests: `ClockOverlay-Setup-2.1.exe /silent "<folder>" [auto]`.
 
 ### Notes
 - Native key hook: [JNativeHook](https://github.com/kwhat/jnativehook) 2.2.2 (bundled into the fat jar)
