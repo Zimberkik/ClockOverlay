@@ -75,7 +75,6 @@ public class ClockOverlay {
     private int posY = -1;
     private boolean visible = true;
     private String hotkey = "F8";
-    private boolean showOutline = true;
     private boolean bare = false;
     private boolean autostart = false;
 
@@ -295,7 +294,8 @@ public class ClockOverlay {
             tx = dotX + 7;
             ty = m + PAD_T + fmT.getAscent();
 
-            if (showOutline) {
+            // обводка — всегда включена (без настройки)
+            {
                 g.setColor(new Color(0, 0, 0, 210));
                 for (int dx = -1; dx <= 1; dx++) {
                     for (int dy = -1; dy <= 1; dy++) {
@@ -415,14 +415,14 @@ public class ClockOverlay {
         final int M = 8;
         final int PAD = 11;
         final int HEAD_H = 38;
-        final int ROW_SIZE = 54, ROW_COLOR = 54, ROW_OUTLINE = 50, ROW_BARE = 50, ROW_AUTO = 54, ROW_HOTKEY = 50, ROW_GAP = 8;
+        final int ROW_SIZE = 54, ROW_COLOR = 54, ROW_BARE = 50, ROW_AUTO = 54, ROW_HOTKEY = 50, ROW_GAP = 8;
 
         int cardH;
-        int ySize, yColor, yOutline, yBare, yAuto, yHotkey;
+        int ySize, yColor, yBare, yAuto, yHotkey;
 
         ZSegmented segSize;
         ZSwatches swatches;
-        ZToggle tgOutline, tgBare, tgAuto;
+        ZToggle tgBare, tgAuto;
         ZField fHotkey;
         ZButton bClose;
         ZIconButton bX;
@@ -441,7 +441,6 @@ public class ClockOverlay {
             int y = PAD + HEAD_H;
             ySize = y;      y += ROW_SIZE + ROW_GAP;
             yColor = y;     y += ROW_COLOR + ROW_GAP;
-            yOutline = y;   y += ROW_OUTLINE + ROW_GAP;
             yBare = y;      y += ROW_BARE + ROW_GAP;
             yAuto = y;      y += ROW_AUTO + ROW_GAP;
             yHotkey = y;    y += ROW_HOTKEY;
@@ -494,7 +493,6 @@ public class ClockOverlay {
                     /* карточки */
                     drawCard(g, x0, M + ySize, wRow, ROW_SIZE);
                     drawCard(g, x0, M + yColor, wRow, ROW_COLOR);
-                    drawCard(g, x0, M + yOutline, wRow, ROW_OUTLINE);
                     drawCard(g, x0, M + yBare, wRow, ROW_BARE);
                     drawCard(g, x0, M + yAuto, wRow, ROW_AUTO);
                     drawCard(g, x0, M + yHotkey, wRow, ROW_HOTKEY);
@@ -502,9 +500,6 @@ public class ClockOverlay {
                     /* подписи */
                     rowTitle(g, x0, M + ySize, "РАЗМЕР", "размер цифр виджета", false);
                     rowTitle(g, x0, M + yColor, "ЦВЕТ", "цвет цифр", false);
-
-                    glyph(g, x0 + 14, M + yOutline + ROW_OUTLINE / 2 - 7, 14, 0);
-                    rowTitle(g, x0, M + yOutline, "ОБВОДКА ТЕКСТА", "чёрная кайма вокруг цифр", true);
 
                     glyphBare(g, x0 + 14, M + yBare + ROW_BARE / 2 - 7, 14);
                     rowTitle(g, x0, M + yBare, "БЕЗ ПОДЛОЖКИ", "только белое время с обводкой", true);
@@ -540,11 +535,6 @@ public class ClockOverlay {
             swatches.setBounds(x0 + wRow - 6 - 136, M + yColor + 14, 136, 26);
             swatches.setChangeListener(this::liveApply);
             root.add(swatches);
-
-            tgOutline = new ZToggle(showOutline);
-            tgOutline.setBounds(x0 + wRow - 6 - 40, M + yOutline + (ROW_OUTLINE - 20) / 2, 40, 20);
-            tgOutline.setListener(on -> liveApply());
-            root.add(tgOutline);
 
             tgBare = new ZToggle(bare);
             tgBare.setBounds(x0 + wRow - 6 - 40, M + yBare + (ROW_BARE - 20) / 2, 40, 20);
@@ -629,7 +619,6 @@ public class ClockOverlay {
         private void liveApply() {
             fontSize = FONT_SIZES[segSize.getSelected()];
             textColor = COLORS[swatches.getSelected()];
-            showOutline = tgOutline.isOn();
             bare = tgBare.isOn();
             hotkey = capturedHotkey;
             window.resetVisuals();
@@ -762,7 +751,7 @@ public class ClockOverlay {
                 posY = Integer.parseInt(c.getProperty("posY", "-1"));
                 visible = Boolean.parseBoolean(c.getProperty("visible", "true"));
                 hotkey = c.getProperty("hotkey", "F8");
-                showOutline = Boolean.parseBoolean(c.getProperty("showOutline", "true"));
+                bare = Boolean.parseBoolean(c.getProperty("bare", "false"));
                 bare = Boolean.parseBoolean(c.getProperty("bare", "false"));
             }
         } catch (Exception e) {
@@ -780,7 +769,7 @@ public class ClockOverlay {
             c.setProperty("posY", String.valueOf(posY));
             c.setProperty("visible", String.valueOf(visible));
             c.setProperty("hotkey", hotkey);
-            c.setProperty("showOutline", String.valueOf(showOutline));
+            c.setProperty("bare", String.valueOf(bare));
             c.setProperty("bare", String.valueOf(bare));
             try (OutputStream out = Files.newOutputStream(Paths.get(CONFIG_FILE))) {
                 c.store(out, "ClockOverlay config");
