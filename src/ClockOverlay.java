@@ -270,9 +270,12 @@ public class ClockOverlay {
                 return;
             }
 
-            // подложка — просто чёрный полупрозрачный фон, без рамки и тени
+            // подложка — чёрный полупрозрачный фон + тонкая нейтральная обводка, без тени
             g.setColor(hover ? new Color(0, 0, 0, 175) : new Color(0, 0, 0, 145));
             g.fillRoundRect(m, m, cardW, cardH, RADIUS * 2, RADIUS * 2);
+            g.setStroke(new BasicStroke(1f));
+            g.setColor(hover ? new Color(255, 255, 255, 72) : new Color(255, 255, 255, 44));
+            g.draw(new RoundRectangle2D.Float(m + 0.5f, m + 0.5f, cardW - 1f, cardH - 1f, RADIUS * 2, RADIUS * 2));
 
             int dotX = m + PAD_L + 2;
 
