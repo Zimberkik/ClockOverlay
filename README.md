@@ -9,6 +9,10 @@ A tiny always-on-top clock widget for Windows — dark card UI, green accent, to
 
 ---
 
+## 📸 Screenshot
+
+![ClockOverlay](screenshots/clockoverlay.png)
+
 ## RU
 
 ### Что это
