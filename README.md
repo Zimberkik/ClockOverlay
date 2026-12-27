@@ -137,3 +137,6 @@ Silent mode for tests: `ClockOverlay-Setup-2.1.exe /silent "<folder>" [auto]`.
 - Native key hook: [JNativeHook](https://github.com/kwhat/jnativehook) 2.2.2 (bundled into the fat jar)
 - Autostart value: `"<path>\ClockOverlay.exe" --startup` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
 - `--startup` starts the app hidden in the tray, `--settings` opens settings immediately (handy for testing)
+## Лицензия
+
+MIT — делай что хочешь, только сохраняй копирайт. См. [LICENSE](LICENSE).
