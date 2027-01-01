@@ -1,7 +1,7 @@
-﻿param([string]$Version = "2.1")
+﻿param([string]$Version = "2.1.1")
 $ErrorActionPreference = "Stop"
 
-$root  = "C:\ERA 3.6\ClockOverlay"
+$root  = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $setup = Join-Path $root "setup"
 $build = Join-Path $root "dist\ClockOverlay"
 $out   = Join-Path $setup "out"

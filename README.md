@@ -32,9 +32,9 @@ A tiny always-on-top clock widget for Windows — dark card UI, green accent, to
 - Настройки хранятся в `%APPDATA%\ClockOverlay\config.properties`
 
 ### Установка
-**Установщик (проще):** скачай `ClockOverlay-Setup-2.1.exe` из релизов, запусти, выбери папку и галочки (ярлыки, автозапуск, запуск после установки). Он распакует приложение, сделает ярлыки, запишет Run-автозапуск и добавит пункт в «Программы и компоненты» — там же `ClockOverlayUninstall.exe`. RU/EN — переключатель в шапке.
+**Установщик (проще):** скачай `ClockOverlay-Setup-2.1.1.exe` из релизов, запусти, выбери папку и галочки (ярлыки, автозапуск, запуск после установки). Он распакует приложение, сделает ярлыки, запишет Run-автозапуск и добавит пункт в «Программы и компоненты» — там же `ClockOverlayUninstall.exe`. RU/EN — переключатель в шапке.
 
-**Портативно:** скачай `ClockOverlay-2.1-win-x64.zip`, распакуй, например в `C:\Apps\ClockOverlay`, запусти `ClockOverlay.exe`.
+**Портативно:** скачай `ClockOverlay-2.1.1-win-x64.zip`, распакуй, например в `C:\Apps\ClockOverlay`, запусти `ClockOverlay.exe`.
 
 Первый запуск: ПКМ по плашке → **Настройки** → включи **АВТОЗАПУСК В ТРЕЕ** (или галочка «Автозапуск» в установщике).
 
@@ -53,7 +53,7 @@ Java ставить не нужно — внутри свой рантайм (jl
 Нужен JDK 21+ (javac, jar, jlink, jpackage) в `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1 -Zip
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.1 -Zip
 ```
 
 Скрипт делает: `javac` → fat-jar (+ JNativeHook) → `jlink` (java.base, java.desktop, java.logging) → `jpackage --type app-image` → zip.
@@ -68,11 +68,11 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 Установщик (exe с payload внутри):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup\build-setup.ps1 -Version 2.1
+powershell -ExecutionPolicy Bypass -File .\setup\build-setup.ps1 -Version 2.1.1
 ```
 
-Результат в `setup\out`: `ClockOverlay-Setup-2.1.exe` (~33 МБ) и `ClockOverlayUninstall.exe`.
-Тихий режим для тестов: `ClockOverlay-Setup-2.1.exe /silent "<папка>" [auto]`.
+Результат в `setup\out`: `ClockOverlay-Setup-2.1.1.exe` (~33 МБ) и `ClockOverlayUninstall.exe`.
+Тихий режим для тестов: `ClockOverlay-Setup-2.1.1.exe /silent "<папка>" [auto]`.
 
 ### Структура
 ```
@@ -109,9 +109,9 @@ Drag it, hide it with a hotkey, control it from the tray.
 - Config: `%APPDATA%\ClockOverlay\config.properties`
 
 ### Install
-**Installer (easiest):** grab `ClockOverlay-Setup-2.1.exe` from Releases, run it and pick the folder plus the checkboxes (shortcuts, autostart, launch after install). It unpacks the app, creates shortcuts, writes the Run autostart and registers itself in Programs and Features (`ClockOverlayUninstall.exe` lives there too). RU/EN switch in the header.
+**Installer (easiest):** grab `ClockOverlay-Setup-2.1.1.exe` from Releases, run it and pick the folder plus the checkboxes (shortcuts, autostart, launch after install). It unpacks the app, creates shortcuts, writes the Run autostart and registers itself in Programs and Features (`ClockOverlayUninstall.exe` lives there too). RU/EN switch in the header.
 
-**Portable:** grab `ClockOverlay-2.1-win-x64.zip`, unpack it (e.g. to `C:\Apps\ClockOverlay`) and run `ClockOverlay.exe`.
+**Portable:** grab `ClockOverlay-2.1.1-win-x64.zip`, unpack it (e.g. to `C:\Apps\ClockOverlay`) and run `ClockOverlay.exe`.
 
 First run: right-click the card → **Settings** → enable **run at logon** (or tick “Start automatically” in the installer).
 
@@ -121,17 +121,17 @@ No Java needed — the runtime is bundled (jlink). Settings live in `%APPDATA%\C
 JDK 21+ with `javac`, `jar`, `jlink`, `jpackage` in `PATH`.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1 -Zip
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Version 2.1.1 -Zip
 ```
 
 Installer (single exe with the payload inside):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup\build-setup.ps1 -Version 2.1
+powershell -ExecutionPolicy Bypass -File .\setup\build-setup.ps1 -Version 2.1.1
 ```
 
-Output in `setup\out`: `ClockOverlay-Setup-2.1.exe` (~33 MB) and `ClockOverlayUninstall.exe`.
-Silent mode for tests: `ClockOverlay-Setup-2.1.exe /silent "<folder>" [auto]`.
+Output in `setup\out`: `ClockOverlay-Setup-2.1.1.exe` (~33 MB) and `ClockOverlayUninstall.exe`.
+Silent mode for tests: `ClockOverlay-Setup-2.1.1.exe /silent "<folder>" [auto]`.
 
 ### Notes
 - Native key hook: [JNativeHook](https://github.com/kwhat/jnativehook) 2.2.2 (bundled into the fat jar)
