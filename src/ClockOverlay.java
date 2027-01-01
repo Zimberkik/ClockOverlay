@@ -127,7 +127,10 @@ public class ClockOverlay {
 
     /* ================= виджет ================= */
     private class WidgetWindow extends JWindow {
-        static final int MARGIN = 0;    // без тени — карточка по краю окна
+        // прозрачные поля вокруг карточки: под сглаживание скруглений и обводку.
+        // Раньше стояло 0 и окно обрезалось через setShape — Windows растеризует
+        // скругление в 1-битную область, и левый верхний угол выходил «лесенкой».
+        static final int MARGIN = 3;
         static final int PAD_L = 10;
         static final int PAD_R = 11;
         static final int PAD_T = 6;
@@ -209,14 +212,13 @@ public class ClockOverlay {
                 cardW = timeW;
                 cardH = fm.getHeight();
                 setSize(cardW + BARE_PAD * 2, cardH + BARE_PAD * 2);
-                setShape(new Rectangle2D.Double(0, 0, getWidth(), getHeight()));
             } else {
                 cardW = PAD_L + 5 + 7 + timeW + PAD_R;
                 cardH = PAD_T + (int) Math.ceil(glyphH) + PAD_B;
                 setSize(cardW + MARGIN * 2, cardH + MARGIN * 2);
-                setShape(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), RADIUS * 2, RADIUS * 2));
             }
-            // setShape иногда сбрасывает прозрачность — возвращаем её принудительно
+            // окно прямоугольное и полностью прозрачное вокруг карточки:
+            // скругления рисуем сами с антиалиасингом, без setShape/региона
             setBackground(new Color(0, 0, 0, 0));
             repaint();
         }
